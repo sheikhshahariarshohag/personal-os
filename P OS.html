@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- PWA: Makes it installable like a native app on iOS & Android -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Personal OS">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b0f">
+<link rel="manifest" href="manifest.json">
+<title>Personal OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM - DARK NEON BRUTALISM
+   ============================================================ */
+:root {
+  --bg: #080b0f;
+  --bg2: #0d1117;
+  --bg3: #111820;
+  --card: #0f1923;
+  --card2: #141f2e;
+  --border: #1e2d3d;
+  --border2: #243447;
+  --neon-cyan: #00f5ff;
+  --neon-green: #39ff14;
+  --neon-pink: #ff2d78;
+  --neon-orange: #ff6b00;
+  --neon-purple: #b347ff;
+  --neon-yellow: #ffe600;
+  --text: #e8f0f7;
+  --text2: #8fa8c0;
+  --text3: #4a6580;
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 16px;
+}
+
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 10%, rgba(0,245,255,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 80% 80%, rgba(179,71,255,0.05) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+input, select, textarea, button {
+  font-size: 16px !important;
+  -webkit-appearance: none;
+}
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ============================================================ SCREENS */
+.screen {
+  display: none !important;
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-y: auto; z-index: 10;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  animation: fadeIn 0.3s ease;
+}
+.screen.active { display: block !important; }
+#screen-login.active { display: flex !important; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================ LOGIN */
+#screen-login {
+  display: none !important;
+  align-items: center; justify-content: center;
+  padding: 0; background: var(--bg);
+}
+
+.login-wrap {
+  width: 100%; max-width: 400px;
+  padding: 32px 24px 48px;
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.login-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 20px;
+  margin: 0 auto 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 0 40px rgba(0,245,255,0.4), 0 0 80px rgba(0,245,255,0.15);
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 40px rgba(0,245,255,0.4), 0 0 80px rgba(0,245,255,0.15); }
+  50%      { box-shadow: 0 0 60px rgba(0,245,255,0.6), 0 0 100px rgba(0,245,255,0.25); }
+}
+
+.login-title {
+  font-size: 28px; font-weight: 800; text-align: center;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--text));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 6px;
+}
+.login-sub { color: var(--text3); font-size: 14px; margin-bottom: 36px; text-align: center; }
+
+.input-group { margin-bottom: 16px; }
+.input-label {
+  display: block; font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 8px;
+  font-family: 'Space Mono', monospace;
+}
+.input-field {
+  width: 100%; background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 16px; color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-field:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(0,245,255,0.1); }
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--neon-cyan), #0099cc);
+  color: #000; font-weight: 700; border: none;
+  border-radius: var(--radius-sm); padding: 18px;
+  cursor: pointer; margin-top: 8px; transition: all 0.2s;
+  min-height: 56px;
+}
+.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+
+.login-error {
+  color: var(--neon-pink); font-size: 13px;
+  margin-top: 12px; text-align: center; display: none;
+}
+
+/* ============================================================ TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,11,15,0.92); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-logo { display: flex; align-items: center; gap: 10px; }
+.topbar-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.topbar-title {
+  font-size: 14px; font-weight: 700;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--text));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  font-family: 'Space Mono', monospace;
+}
+.topbar-date { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; }
+.topbar-logout {
+  font-size: 10px; color: var(--text3); cursor: pointer;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-family: 'Space Mono', monospace; transition: all 0.2s;
+}
+.topbar-logout:active { color: var(--neon-pink); border-color: var(--neon-pink); }
+
+/* ============================================================ BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; width: 100%;
+  background: rgba(13,17,23,0.95); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; z-index: 200;
+  padding: 6px 0 max(10px, env(safe-area-inset-bottom));
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; padding: 6px 2px;
+  cursor: pointer; transition: all 0.2s; border-radius: 8px;
+  margin: 0 2px; min-height: 52px;
+  -webkit-user-select: none; user-select: none;
+}
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-label { font-size: 10px; color: var(--text3); font-weight: 500; }
+.nav-item.active .nav-label { color: var(--neon-cyan); }
+.nav-item.active .nav-icon { transform: scale(1.15); filter: drop-shadow(0 0 8px var(--neon-cyan)); }
+
+.nav-item.add-btn .nav-icon-wrap {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: 0 0 20px rgba(0,245,255,0.4);
+  margin-top: -14px; transition: all 0.2s;
+}
+.nav-item.add-btn:active .nav-icon-wrap { transform: scale(0.92); }
+.nav-item.add-btn .nav-label { color: var(--neon-cyan); }
+
+/* ============================================================ CONTENT */
+.page-content { padding: 14px; }
+
+.section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text3);
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 12px; margin-top: 4px; padding-left: 2px;
+}
+
+.greeting { padding: 16px 16px 4px; font-size: 20px; font-weight: 800; }
+.greeting span {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* STAT CARDS */
+.cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.card-wide { grid-column: 1 / -1; }
+
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 12px;
+  position: relative; overflow: hidden; transition: all 0.2s;
+}
+.stat-card:active { transform: scale(0.98); }
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent-color, var(--neon-cyan)); opacity: 0.8;
+}
+.stat-card.money    { --accent-color: var(--neon-cyan); }
+.stat-card.daily    { --accent-color: var(--neon-green); }
+.stat-card.health   { --accent-color: var(--neon-pink); }
+.stat-card.regression { --accent-color: var(--neon-orange); }
+.stat-card.food     { --accent-color: var(--neon-orange); }
+
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.card-label { font-size: 10px; color: var(--text3); font-weight: 500; letter-spacing: 0.5px; }
+.card-icon { font-size: 18px; }
+.card-value {
+  font-size: 26px; font-weight: 800;
+  color: var(--accent-color, var(--neon-cyan));
+  line-height: 1; font-family: 'Space Mono', monospace;
+}
+.card-value.small { font-size: 16px; }
+.card-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+.money-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.money-col { text-align: center; padding: 8px 4px; border-radius: 8px; }
+.money-label { font-size: 9px; color: var(--text3); font-family: 'Space Mono', monospace; margin-bottom: 6px; }
+.money-val { font-size: 14px; font-weight: 700; font-family: 'Space Mono', monospace; }
+.money-val.inc { color: var(--neon-green); }
+.money-val.exp { color: var(--neon-pink); }
+.money-val.bal { color: var(--neon-cyan); }
+
+.progress-bar-wrap { margin-top: 12px; }
+.progress-bar-label { font-size: 10px; color: var(--text3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar-bg { height: 4px; background: var(--border2); border-radius: 100px; overflow: hidden; }
+.progress-bar-fill {
+  height: 100%; border-radius: 100px; background: var(--neon-pink);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* MODULE GRID */
+.module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.module-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 10px; min-height: 90px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+}
+.module-btn::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--mod-color); opacity: 0.8;
+}
+.module-btn:active { transform: scale(0.96); }
+.module-icon { font-size: 30px; }
+.module-name { font-size: 13px; font-weight: 600; color: var(--text2); }
+
+/* FORMS */
+.form-container {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 14px; margin-bottom: 16px;
+  display: none;
+}
+.form-container.active { display: block; animation: fadeIn 0.25s ease; }
+
+.form-title { font-size: 15px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+.form-title .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--form-accent, var(--neon-cyan));
+  box-shadow: 0 0 8px var(--form-accent, var(--neon-cyan));
+}
+
+.field-row { margin-bottom: 16px; }
+.field-label {
+  display: block; font-size: 11px; color: var(--text3); font-weight: 500;
+  margin-bottom: 8px; letter-spacing: 0.5px; font-family: 'Space Mono', monospace;
+}
+.field-input, .field-select, .field-textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 15px 16px;
+  color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(0,245,255,0.08);
+}
+.field-textarea { min-height: 80px; resize: none; }
+option { background: var(--bg2); }
+
+.toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.toggle-pill {
+  flex: 1; min-width: 60px; min-height: 46px;
+  padding: 13px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text3); font-size: 14px; font-weight: 600;
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-user-select: none; user-select: none;
+}
+.toggle-pill.selected { border-color: var(--neon-cyan); background: rgba(0,245,255,0.1); color: var(--neon-cyan); }
+.toggle-pill.green.selected { border-color: var(--neon-green); background: rgba(57,255,20,0.1); color: var(--neon-green); }
+.toggle-pill.pink.selected { border-color: var(--neon-pink); background: rgba(255,45,120,0.1); color: var(--neon-pink); }
+.toggle-pill.yellow.selected { border-color: var(--neon-yellow); background: rgba(255,230,0,0.1); color: var(--neon-yellow); }
+
+.rating-row { display: flex; gap: 6px; }
+.rating-btn {
+  flex: 1; min-height: 46px; padding: 13px 4px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg2); color: var(--text3); font-size: 16px; font-weight: 700;
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  font-family: 'Space Mono', monospace;
+  -webkit-user-select: none; user-select: none;
+}
+.rating-btn.selected { border-color: var(--neon-yellow); background: rgba(255,230,0,0.1); color: var(--neon-yellow); }
+
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 14px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;
+  background: var(--bg2); min-height: 52px; margin-bottom: 8px;
+  -webkit-user-select: none; user-select: none;
+}
+.check-item input[type="checkbox"] { display: none; }
+.check-box {
+  width: 20px; height: 20px; border: 2px solid var(--border2);
+  border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.check-item.checked .check-box { background: var(--neon-pink); border-color: var(--neon-pink); }
+.check-box::after { content: '✓'; font-size: 12px; color: #000; display: none; font-weight: 900; }
+.check-item.checked .check-box::after { display: block; }
+.check-label { font-size: 14px; color: var(--text2); font-weight: 500; }
+.check-item.checked .check-label { color: var(--neon-pink); }
+
+.btn-submit {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--neon-cyan), #0099cc);
+  color: #000; font-weight: 700; border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all 0.2s; min-height: 52px; margin-top: 8px;
+}
+.btn-submit:active { transform: scale(0.98); opacity: 0.9; }
+
+.btn-close-form {
+  background: none; border: 1px solid var(--border); color: var(--text3);
+  padding: 13px 14px; border-radius: var(--radius-sm); cursor: pointer;
+  width: 100%; margin-top: 10px; min-height: 46px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(85px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--neon-green); color: #000; font-weight: 700;
+  font-size: 13px; padding: 11px 22px; border-radius: 100px;
+  z-index: 999; opacity: 0; transition: all 0.3s;
+  white-space: normal; text-align: center;
+  max-width: 85vw; font-family: 'Space Mono', monospace;
+}
+.toast.error { background: var(--neon-pink); color: #fff; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* DATA TABLE */
+.tab-row {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.tab-row::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0; padding: 10px 16px;
+  border: 1px solid var(--border); border-radius: 100px;
+  background: var(--card); color: var(--text3); font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: all 0.2s; min-height: 40px;
+  -webkit-user-select: none; user-select: none;
+}
+.tab-btn.active { background: rgba(0,245,255,0.1); border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+.data-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  background: var(--card2); color: var(--text3); font-weight: 600;
+  font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.5px;
+  padding: 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.data-table td {
+  padding: 10px; border-bottom: 1px solid var(--border);
+  color: var(--text2); white-space: nowrap;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:nth-child(even) td { background: rgba(255,255,255,0.01); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+.empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+
+/* INSIGHTS */
+.insight-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 14px; margin-bottom: 12px;
+}
+.insight-title {
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  letter-spacing: 1px; text-transform: uppercase;
+  font-family: 'Space Mono', monospace; margin-bottom: 14px;
+}
+.insight-big {
+  font-size: 30px; font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  color: var(--ins-color, var(--neon-cyan)); margin-bottom: 4px;
+}
+.insight-desc { font-size: 13px; color: var(--text3); }
+
+.bar-chart { margin-top: 14px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { font-size: 10px; color: var(--text3); width: 70px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { flex: 1; height: 6px; background: var(--border2); border-radius: 100px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 100px; background: var(--bar-color, var(--neon-cyan)); transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
+.bar-amount { font-size: 10px; color: var(--text2); width: 50px; text-align: right; flex-shrink: 0; font-family: 'Space Mono', monospace; }
+
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.reg-item { padding: 12px; background: var(--bg2); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.reg-item-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.reg-item-val { font-size: 18px; font-weight: 800; font-family: 'Space Mono', monospace; }
+.reg-item-val.danger { color: var(--neon-pink); }
+.reg-item-val.warn   { color: var(--neon-yellow); }
+.reg-item-val.ok     { color: var(--neon-green); }
+
+/* FOOD */
+.food-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7px; max-height: 240px; overflow-y: auto; padding: 2px;
+}
+.food-chip {
+  padding: 11px 6px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 12px; text-align: center;
+  cursor: pointer; color: var(--text2); transition: all 0.15s; font-weight: 500;
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+  -webkit-user-select: none; user-select: none;
+}
+.food-chip.selected { background: rgba(255,107,0,0.15); border-color: var(--neon-orange); color: var(--neon-orange); }
+
+/* LOADER */
+.loader {
+  width: 28px; height: 28px; border: 2px solid var(--border);
+  border-top-color: var(--neon-cyan); border-radius: 50%;
+  animation: spin 0.7s linear infinite; margin: 40px auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* UTILS */
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-logo">🧠</div>
+    <h1 class="login-title">Personal OS</h1>
+    <p class="login-sub">Your private operating system</p>
+    <div class="input-group">
+      <label class="input-label">Email</label>
+      <input type="email" id="login-email" class="input-field" placeholder="your@email.com" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <input type="password" id="login-pass" class="input-field" placeholder="••••••••">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">ENTER →</button>
+    <div class="login-error" id="login-error">Invalid credentials. Try again.</div>
+  </div>
+</div>
+
+<!-- ============================================================ DASHBOARD -->
+<div id="screen-dashboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">🧠</div>
+      <span class="topbar-title">PERSONAL OS</span>
+    </div>
+    <div style="text-align:right">
+      <div class="topbar-date" id="topbar-date">—</div>
+      <div class="topbar-logout" onclick="logout()">EXIT</div>
+    </div>
+  </div>
+  <div class="greeting" id="dash-greeting">Hey, <span>Shah</span> 👋</div>
+  <div class="page-content">
+    <div id="dash-loading"><div class="loader"></div></div>
+    <div id="dash-content" style="display:none">
+      <div class="section-label mt-8">💰 MONEY — THIS MONTH</div>
+      <div class="stat-card money card-wide" style="margin-bottom:12px">
+        <div class="money-row">
+          <div class="money-col" style="background:rgba(0,245,255,0.04)">
+            <div class="money-label">INCOME</div>
+            <div class="money-val inc" id="d-income">৳0</div>
+          </div>
+          <div class="money-col" style="background:rgba(255,45,120,0.04)">
+            <div class="money-label">EXPENSE</div>
+            <div class="money-val exp" id="d-expense">৳0</div>
+          </div>
+          <div class="money-col" style="background:rgba(0,245,255,0.06)">
+            <div class="money-label">BALANCE</div>
+            <div class="money-val bal" id="d-balance">৳0</div>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-label"><span>Unnecessary spend</span><span id="d-unnec-pct">0%</span></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="d-unnec-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="section-label">📋 PERFORMANCE</div>
+      <div class="cards-grid">
+        <div class="stat-card daily">
+          <div class="card-header"><span class="card-label">COMPLETION</span><span class="card-icon">✅</span></div>
+          <div class="card-value" id="d-completion" style="color:var(--neon-green)">—%</div>
+          <div class="card-sub">Last 7 days</div>
+        </div>
+        <div class="stat-card health">
+          <div class="card-header"><span class="card-label">WORKOUT</span><span class="card-icon">🔥</span></div>
+          <div class="card-value" id="d-streak" style="color:var(--neon-pink)">0</div>
+          <div class="card-sub">Day streak</div>
+        </div>
+        <div class="stat-card daily">
+          <div class="card-header"><span class="card-label">AVG ENERGY</span><span class="card-icon">⚡</span></div>
+          <div class="card-value" id="d-energy" style="color:var(--neon-green)">—</div>
+          <div class="card-sub">/ 5 this week</div>
+        </div>
+        <div class="stat-card health">
+          <div class="card-header"><span class="card-label">AVG SLEEP</span><span class="card-icon">😴</span></div>
+          <div class="card-value" id="d-sleep" style="color:var(--neon-pink)">—</div>
+          <div class="card-sub">Hours / night</div>
+        </div>
+      </div>
+      <div class="section-label">⚠️ TODAY'S LOG</div>
+      <div class="cards-grid">
+        <div class="stat-card regression">
+          <div class="card-header"><span class="card-label">REGRESSION</span><span class="card-icon">🚩</span></div>
+          <div class="card-value" id="d-regression" style="color:var(--neon-cyan)">—</div>
+          <div class="card-sub" id="d-regression-sub">flags today</div>
+        </div>
+        <div class="stat-card food">
+          <div class="card-header"><span class="card-label">FOOD</span><span class="card-icon">🍽️</span></div>
+          <div class="card-value small" id="d-food" style="color:var(--neon-orange)">—</div>
+          <div class="card-sub">items today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ QUICK ADD -->
+<div id="screen-add" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">➕</div>
+      <span class="topbar-title">QUICK ADD</span>
+    </div>
+  </div>
+  <div class="page-content">
+    <div id="module-select">
+      <div class="section-label mt-8">SELECT MODULE</div>
+      <div class="module-grid">
+        <div class="module-btn" style="--mod-color:var(--neon-cyan)" onclick="openForm('money')"><span class="module-icon">💰</span><span class="module-name">Money</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-green)" onclick="openForm('daily')"><span class="module-icon">📋</span><span class="module-name">Daily</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-pink)" onclick="openForm('health')"><span class="module-icon">🏃</span><span class="module-name">Health</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-orange)" onclick="openForm('food')"><span class="module-icon">🍽️</span><span class="module-name">Food</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-yellow)" onclick="openForm('regression')"><span class="module-icon">⚠️</span><span class="module-name">Regression</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-purple)" onclick="openForm('decisions')"><span class="module-icon">🧠</span><span class="module-name">Decision</span></div>
+        <div class="module-btn" style="--mod-color:var(--neon-yellow);grid-column:1/-1;flex-direction:row;gap:14px;padding:16px 20px;justify-content:center;" onclick="openForm('ideas')"><span class="module-icon" style="font-size:26px">💡</span><span class="module-name" style="font-size:15px">Idea Vault</span></div>
+      </div>
+    </div>
+
+    <!-- MONEY -->
+    <div class="form-container" id="form-money" style="--form-accent:var(--neon-cyan)">
+      <div class="form-title"><div class="dot"></div>💰 Log Money</div>
+      <div class="field-row"><label class="field-label">AMOUNT (৳)</label><input type="number" id="m-amount" class="field-input" placeholder="0"></div>
+      <div class="field-row"><label class="field-label">CATEGORY</label>
+        <select id="m-category" class="field-select">
+          <option>Food</option><option>Transport</option><option>Shopping</option>
+          <option>Entertainment</option><option>Health</option><option>Education</option>
+          <option>Utilities</option><option>Savings</option><option>Business</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field-row"><label class="field-label">TYPE</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="m-type" data-val="Expense" onclick="selectToggle(this,'m-type')">Expense</div>
+          <div class="toggle-pill green" data-group="m-type" data-val="Income" onclick="selectToggle(this,'m-type','green')">Income</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">WORTH IT?</label>
+        <div class="toggle-row">
+          <div class="toggle-pill green selected" data-group="m-worth" data-val="Yes" onclick="selectToggle(this,'m-worth','green')">Yes ✓</div>
+          <div class="toggle-pill pink" data-group="m-worth" data-val="No" onclick="selectToggle(this,'m-worth','pink')">No ✗</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">NOTE (optional)</label><input type="text" id="m-note" class="field-input" placeholder="Quick note..."></div>
+      <button class="btn-submit" onclick="submitMoney()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- DAILY -->
+    <div class="form-container" id="form-daily" style="--form-accent:var(--neon-green)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-green);box-shadow:0 0 8px var(--neon-green)"></div>📋 Daily Log</div>
+      <div class="field-row"><label class="field-label">TASK 1</label><input type="text" id="d-t1" class="field-input" placeholder="Most important task"></div>
+      <div class="field-row"><label class="field-label">TASK 2 (optional)</label><input type="text" id="d-t2" class="field-input" placeholder="Second task"></div>
+      <div class="field-row"><label class="field-label">TASK 3 (optional)</label><input type="text" id="d-t3" class="field-input" placeholder="Third task"></div>
+      <div class="field-row"><label class="field-label">TASKS COMPLETED</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="d-comp" data-val="0" onclick="selectToggle(this,'d-comp')">0</div>
+          <div class="toggle-pill" data-group="d-comp" data-val="1" onclick="selectToggle(this,'d-comp')">1</div>
+          <div class="toggle-pill" data-group="d-comp" data-val="2" onclick="selectToggle(this,'d-comp')">2</div>
+          <div class="toggle-pill green" data-group="d-comp" data-val="3" onclick="selectToggle(this,'d-comp','green')">3 ✓</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">ENERGY LEVEL</label>
+        <div class="rating-row">
+          <div class="rating-btn" data-group="d-energy" data-val="1" onclick="selectToggle(this,'d-energy','yellow')">1</div>
+          <div class="rating-btn" data-group="d-energy" data-val="2" onclick="selectToggle(this,'d-energy','yellow')">2</div>
+          <div class="rating-btn selected" data-group="d-energy" data-val="3" onclick="selectToggle(this,'d-energy','yellow')">3</div>
+          <div class="rating-btn" data-group="d-energy" data-val="4" onclick="selectToggle(this,'d-energy','yellow')">4</div>
+          <div class="rating-btn" data-group="d-energy" data-val="5" onclick="selectToggle(this,'d-energy','yellow')">5</div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitDaily()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- HEALTH -->
+    <div class="form-container" id="form-health" style="--form-accent:var(--neon-pink)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-pink);box-shadow:0 0 8px var(--neon-pink)"></div>🏃 Health Log</div>
+      <div class="field-row"><label class="field-label">WORKOUT TODAY?</label>
+        <div class="toggle-row">
+          <div class="toggle-pill green" data-group="h-workout" data-val="Yes" onclick="selectToggle(this,'h-workout','green')">Yes 💪</div>
+          <div class="toggle-pill pink selected" data-group="h-workout" data-val="No" onclick="selectToggle(this,'h-workout','pink')">No ✗</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">SLEEP HOURS</label><input type="number" id="h-sleep" class="field-input" placeholder="7.5" step="0.5" min="0" max="24"></div>
+      <div class="field-row"><label class="field-label">WEIGHT KG (optional)</label><input type="number" id="h-weight" class="field-input" placeholder="70.0" step="0.1"></div>
+      <button class="btn-submit" onclick="submitHealth()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- FOOD -->
+    <div class="form-container" id="form-food" style="--form-accent:var(--neon-orange)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-orange);box-shadow:0 0 8px var(--neon-orange)"></div>🍽️ Log Food</div>
+      <div class="field-row"><label class="field-label">MEAL TIME</label>
+        <div class="toggle-row">
+          <div class="toggle-pill" data-group="f-meal" data-val="Breakfast" onclick="selectToggle(this,'f-meal')">Morning</div>
+          <div class="toggle-pill selected" data-group="f-meal" data-val="Lunch" onclick="selectToggle(this,'f-meal')">Lunch</div>
+          <div class="toggle-pill" data-group="f-meal" data-val="Dinner" onclick="selectToggle(this,'f-meal')">Dinner</div>
+          <div class="toggle-pill" data-group="f-meal" data-val="Snack" onclick="selectToggle(this,'f-meal')">Snack</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="field-label">SELECT ITEM</label>
+        <div class="food-grid" id="food-grid"><div class="loader" style="grid-column:1/-1;margin:20px auto;width:20px;height:20px;border-width:2px"></div></div>
+      </div>
+      <div class="field-row mt-12">
+        <label class="field-label">OR TYPE CUSTOM</label>
+        <div style="display:flex;gap:8px;align-items:stretch;">
+          <input type="text" id="f-custom" class="field-input" placeholder="Type item name..." style="flex:1;min-width:0;">
+          <button onclick="addCustomFood()" style="background:rgba(255,107,0,0.2);border:1px solid var(--neon-orange);color:var(--neon-orange);padding:0 16px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:14px!important;font-family:'Outfit',sans-serif;font-weight:600;min-height:52px;flex-shrink:0;">+ Add</button>
+        </div>
+      </div>
+      <div id="f-selected-display" style="font-size:12px;color:var(--neon-orange);margin-top:4px;display:none">Selected: <span id="f-selected-name"></span></div>
+      <button class="btn-submit" onclick="submitFood()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- REGRESSION -->
+    <div class="form-container" id="form-regression" style="--form-accent:var(--neon-yellow)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)"></div>⚠️ Regression Check</div>
+      <div class="field-row">
+        <label class="field-label">WHAT DID YOU DO TODAY?</label>
+        <label class="check-item" id="r-cig-wrap" onclick="toggleCheck(this,'r-cig')"><input type="checkbox" id="r-cig"><div class="check-box"></div><span class="check-label">🚬 Cigarette</span></label>
+        <label class="check-item" id="r-tea-wrap" onclick="toggleCheck(this,'r-tea')"><input type="checkbox" id="r-tea"><div class="check-box"></div><span class="check-label">☕ Tea / Coffee</span></label>
+        <label class="check-item" id="r-junk-wrap" onclick="toggleCheck(this,'r-junk')"><input type="checkbox" id="r-junk"><div class="check-box"></div><span class="check-label">🍔 Junk Food</span></label>
+        <label class="check-item" id="r-social-wrap" onclick="toggleCheck(this,'r-social')"><input type="checkbox" id="r-social"><div class="check-box"></div><span class="check-label">📱 Social Media</span></label>
+        <label class="check-item" id="r-gym-wrap" onclick="toggleCheck(this,'r-gym')"><input type="checkbox" id="r-gym"><div class="check-box"></div><span class="check-label">🏋️ Skipped Gym</span></label>
+      </div>
+      <div class="field-row mt-8"><label class="field-label">CUSTOM (optional)</label><input type="text" id="r-custom" class="field-input" placeholder="Any other regression..."></div>
+      <button class="btn-submit" onclick="submitRegression()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- DECISIONS -->
+    <div class="form-container" id="form-decisions" style="--form-accent:var(--neon-purple)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-purple);box-shadow:0 0 8px var(--neon-purple)"></div>🧠 Decision / Mistake</div>
+      <div class="field-row"><label class="field-label">TYPE</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="dec-type" data-val="Decision" onclick="selectToggle(this,'dec-type')">Decision</div>
+          <div class="toggle-pill pink" data-group="dec-type" data-val="Mistake" onclick="selectToggle(this,'dec-type','pink')">Mistake</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">TITLE</label><input type="text" id="dec-title" class="field-input" placeholder="What happened?"></div>
+      <div class="field-row"><label class="field-label">REASON / CONTEXT</label><textarea id="dec-reason" class="field-textarea" placeholder="Why did this happen?"></textarea></div>
+      <div class="field-row"><label class="field-label">STATUS</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="dec-status" data-val="Open" onclick="selectToggle(this,'dec-status')">Open</div>
+          <div class="toggle-pill green" data-group="dec-status" data-val="Resolved" onclick="selectToggle(this,'dec-status','green')">Resolved</div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitDecision()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+
+    <!-- IDEAS -->
+    <div class="form-container" id="form-ideas" style="--form-accent:var(--neon-yellow)">
+      <div class="form-title"><div class="dot" style="background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)"></div>💡 Capture Idea</div>
+      <div class="field-row"><label class="field-label">THE IDEA</label><textarea id="i-idea" class="field-textarea" placeholder="Describe your idea..."></textarea></div>
+      <div class="field-row"><label class="field-label">TYPE</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="i-type" data-val="Money" onclick="selectToggle(this,'i-type')">💰 Money</div>
+          <div class="toggle-pill" data-group="i-type" data-val="Self" onclick="selectToggle(this,'i-type')">🧘 Self</div>
+          <div class="toggle-pill" data-group="i-type" data-val="Tool" onclick="selectToggle(this,'i-type')">🔧 Tool</div>
+        </div>
+      </div>
+      <div class="field-row"><label class="field-label">STATUS</label>
+        <div class="toggle-row">
+          <div class="toggle-pill selected" data-group="i-status" data-val="New" onclick="selectToggle(this,'i-status')">New</div>
+          <div class="toggle-pill yellow" data-group="i-status" data-val="In Progress" onclick="selectToggle(this,'i-status','yellow')">In Progress</div>
+          <div class="toggle-pill green" data-group="i-status" data-val="Done" onclick="selectToggle(this,'i-status','green')">Done</div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitIdea()">SAVE →</button>
+      <button class="btn-close-form" onclick="closeForm()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ DATA VIEW -->
+<div id="screen-data" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo"><div class="topbar-icon">📊</div><span class="topbar-title">DATA VIEW</span></div>
+  </div>
+  <div class="page-content">
+    <div class="tab-row mt-8" id="data-tabs">
+      <div class="tab-btn active" onclick="loadSheet('Money',this)">💰 Money</div>
+      <div class="tab-btn" onclick="loadSheet('Daily',this)">📋 Daily</div>
+      <div class="tab-btn" onclick="loadSheet('Health',this)">🏃 Health</div>
+      <div class="tab-btn" onclick="loadSheet('Food',this)">🍽️ Food</div>
+      <div class="tab-btn" onclick="loadSheet('Regression',this)">⚠️ Regression</div>
+      <div class="tab-btn" onclick="loadSheet('Decisions',this)">🧠 Decisions</div>
+      <div class="tab-btn" onclick="loadSheet('Ideas',this)">💡 Ideas</div>
+    </div>
+    <div id="data-table-area" class="mt-12"><div class="loader"></div></div>
+  </div>
+</div>
+
+<!-- ============================================================ INSIGHTS -->
+<div id="screen-insights" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo"><div class="topbar-icon">⚡</div><span class="topbar-title">INSIGHTS</span></div>
+  </div>
+  <div class="page-content">
+    <div id="ins-loading"><div class="loader"></div></div>
+    <div id="ins-content" style="display:none">
+      <div class="section-label mt-8">💰 SPENDING BREAKDOWN</div>
+      <div class="insight-card" style="--ins-color:var(--neon-cyan)">
+        <div class="insight-title">UNNECESSARY SPENDING</div>
+        <div class="insight-big" id="ins-unnec-pct">0%</div>
+        <div class="insight-desc" id="ins-unnec-desc">of total expenses were "not worth it"</div>
+        <div class="bar-chart" id="ins-cat-bars"></div>
+      </div>
+      <div class="section-label">📋 PERFORMANCE TREND</div>
+      <div class="insight-card" style="--ins-color:var(--neon-green)">
+        <div class="insight-title">ENERGY vs COMPLETION (14 DAYS)</div>
+        <div class="bar-chart" id="ins-daily-bars"></div>
+      </div>
+      <div class="section-label">😴 SLEEP TREND</div>
+      <div class="insight-card" style="--ins-color:var(--neon-pink)">
+        <div class="insight-title">SLEEP HOURS (14 DAYS)</div>
+        <div class="bar-chart" id="ins-sleep-bars"></div>
+      </div>
+      <div class="section-label">⚠️ REGRESSION (LAST 30 DAYS)</div>
+      <div class="insight-card" style="--ins-color:var(--neon-orange)">
+        <div class="insight-title">HABIT FREQUENCY</div>
+        <div class="reg-grid" id="ins-reg-grid"></div>
+      </div>
+      <div class="section-label">🔁 REPEATED MISTAKES</div>
+      <div class="insight-card" style="--ins-color:var(--neon-purple)">
+        <div class="insight-title">PATTERNS TO BREAK</div>
+        <div id="ins-mistakes-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" style="display:none">
+  <div class="nav-item active" onclick="showScreen('dashboard',this)" id="nav-dashboard"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+  <div class="nav-item" onclick="showScreen('data',this)" id="nav-data"><span class="nav-icon">📊</span><span class="nav-label">Data</span></div>
+  <div class="nav-item add-btn" onclick="showScreen('add',this)" id="nav-add"><div class="nav-icon-wrap">➕</div><span class="nav-label">Add</span></div>
+  <div class="nav-item" onclick="showScreen('insights',this)" id="nav-insights"><span class="nav-icon">⚡</span><span class="nav-label">Insights</span></div>
+  <div class="nav-item" onclick="showScreen('add',this);setTimeout(()=>openForm('regression'),50)" id="nav-reg"><span class="nav-icon">⚠️</span><span class="nav-label">Check-in</span></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// ★ CONFIG — PASTE YOUR GAS WEB APP URL HERE
+// ============================================================
+const GAS_URL = 'PASTE_YOUR_GAS_WEB_APP_URL_HERE';
+// Example: 'https://script.google.com/macros/s/AKfy.../exec'
+// ============================================================
+
+// ============================================================
+// JSONP API — calls GAS from GitHub Pages (no CORS issues)
+// ============================================================
+function callAPI(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    const cbName = '_gcb' + Date.now() + Math.random().toString(36).slice(2, 7);
+    const script = document.createElement('script');
+    const allParams = { action, callback: cbName, ...params };
+    const qs = Object.entries(allParams)
+      .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v ?? ''))
+      .join('&');
+
+    const timer = setTimeout(() => {
+      cleanup(); reject(new Error('Request timed out. Check your GAS URL.'));
+    }, 20000);
+
+    window[cbName] = (data) => { clearTimeout(timer); cleanup(); resolve(data); };
+    script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('Network error')); };
+
+    function cleanup() {
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    script.src = GAS_URL + '?' + qs;
+    document.head.appendChild(script);
+  });
+}
+
+// ============================================================
+// AUTH — persists login across sessions
+// ============================================================
+const AUTH_KEY = 'pos_logged_in';
+
+function isLoggedIn() {
+  return localStorage.getItem(AUTH_KEY) === '1';
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  if (!email || !pass) { showToast('Fill in all fields', 'error'); return; }
+
+  callAPI('login', { email, password: pass })
+    .then(r => {
+      if (r.success) {
+        localStorage.setItem(AUTH_KEY, '1');
+        afterLogin();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    })
+    .catch(err => {
+      showToast('Connection failed: ' + err.message, 'error');
+    });
+}
+
+function afterLogin() {
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'flex';
+  const login = document.getElementById('screen-login');
+  login.classList.remove('active');
+  login.style.display = 'none';
+  showScreen('dashboard');
+  updateTopbarDate();
+  loadDashboard();
+}
+
+function logout() {
+  localStorage.removeItem(AUTH_KEY);
+  document.getElementById('bottom-nav').style.display = 'none';
+  dashboardLoaded = false;
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const l = document.getElementById('screen-login');
+  l.classList.add('active'); l.style.display = 'flex';
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentScreen = 'login';
+let dashboardLoaded = false;
+
+function showScreen(name, navEl) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  if (el) { el.classList.add('active'); el.style.display = name === 'login' ? 'flex' : 'block'; }
+  if (navEl) navEl.classList.add('active');
+  else { const ni = document.getElementById('nav-' + name); if (ni) ni.classList.add('active'); }
+  currentScreen = name;
+  if (name === 'dashboard' && !dashboardLoaded) loadDashboard();
+  if (name === 'insights') loadInsights();
+  if (name === 'data') loadSheet('Money', document.querySelector('#data-tabs .tab-btn'));
+  if (name === 'add') closeForm();
+}
+
+function updateTopbarDate() {
+  const d = new Date();
+  document.getElementById('topbar-date').textContent =
+    d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// ============================================================
+// FORMS
+// ============================================================
+function openForm(name) {
+  document.getElementById('module-select').style.display = 'none';
+  document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+  const form = document.getElementById('form-' + name);
+  if (form) {
+    form.classList.add('active');
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (name === 'food') loadFoodItems();
+  }
+}
+
+function closeForm() {
+  document.getElementById('module-select').style.display = 'block';
+  document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+  selectedFood = null;
+}
+
+// TOGGLE HELPERS
+function selectToggle(el, group, colorClass) {
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(p => {
+    p.classList.remove('selected', 'green', 'pink', 'yellow');
+  });
+  el.classList.add('selected');
+  if (colorClass) el.classList.add(colorClass);
+}
+
+function getToggleVal(group) {
+  const sel = document.querySelector(`[data-group="${group}"].selected`);
+  return sel ? sel.dataset.val : null;
+}
+
+function toggleCheck(wrap, id) {
+  const cb = document.getElementById(id);
+  cb.checked = !cb.checked;
+  wrap.classList.toggle('checked', cb.checked);
+}
+
+// ============================================================
+// SUBMIT FUNCTIONS
+// ============================================================
+function submitMoney() {
+  const amount = document.getElementById('m-amount').value;
+  if (!amount || parseFloat(amount) <= 0) { showToast('Enter a valid amount', 'error'); return; }
+  saveData('addMoney', {
+    amount, category: document.getElementById('m-category').value,
+    type: getToggleVal('m-type'), worth: getToggleVal('m-worth'),
+    note: document.getElementById('m-note').value
+  }, () => { document.getElementById('m-amount').value = ''; document.getElementById('m-note').value = ''; });
+}
+
+function submitDaily() {
+  const t1 = document.getElementById('d-t1').value;
+  if (!t1) { showToast('Add at least 1 task', 'error'); return; }
+  saveData('addDaily', {
+    task1: t1, task2: document.getElementById('d-t2').value,
+    task3: document.getElementById('d-t3').value,
+    completed: getToggleVal('d-comp'), energy: getToggleVal('d-energy')
+  }, () => { ['d-t1','d-t2','d-t3'].forEach(id => document.getElementById(id).value = ''); });
+}
+
+function submitHealth() {
+  const sleep = document.getElementById('h-sleep').value;
+  if (!sleep) { showToast('Enter sleep hours', 'error'); return; }
+  saveData('addHealth', {
+    workout: getToggleVal('h-workout'),
+    sleepHours: sleep,
+    weight: document.getElementById('h-weight').value
+  }, () => { document.getElementById('h-sleep').value = ''; document.getElementById('h-weight').value = ''; });
+}
+
+function submitFood() {
+  const mealTime = getToggleVal('f-meal');
+  const item = selectedFood || document.getElementById('f-custom').value.trim();
+  if (!item) { showToast('Select or type a food item', 'error'); return; }
+  saveData('addFood', { item, mealTime, isCustom: (!selectedFood).toString() }, () => {
+    document.getElementById('f-custom').value = '';
+    document.getElementById('f-selected-display').style.display = 'none';
+    document.querySelectorAll('.food-chip').forEach(c => c.classList.remove('selected'));
+    selectedFood = null;
+  });
+}
+
+function submitRegression() {
+  saveData('addRegression', {
+    cigarette: document.getElementById('r-cig').checked.toString(),
+    teaCoffee: document.getElementById('r-tea').checked.toString(),
+    junkFood:  document.getElementById('r-junk').checked.toString(),
+    socialMedia: document.getElementById('r-social').checked.toString(),
+    skippedWorkout: document.getElementById('r-gym').checked.toString(),
+    custom: document.getElementById('r-custom').value
+  }, () => {
+    ['r-cig','r-tea','r-junk','r-social','r-gym'].forEach(id => {
+      document.getElementById(id).checked = false;
+      document.getElementById(id+'-wrap').classList.remove('checked');
+    });
+    document.getElementById('r-custom').value = '';
+  });
+}
+
+function submitDecision() {
+  const title = document.getElementById('dec-title').value;
+  if (!title) { showToast('Enter a title', 'error'); return; }
+  saveData('addDecision', {
+    type: getToggleVal('dec-type'), title,
+    reason: document.getElementById('dec-reason').value,
+    outcome: '', status: getToggleVal('dec-status')
+  }, () => { document.getElementById('dec-title').value = ''; document.getElementById('dec-reason').value = ''; });
+}
+
+function submitIdea() {
+  const idea = document.getElementById('i-idea').value;
+  if (!idea) { showToast('Describe your idea', 'error'); return; }
+  saveData('addIdea', {
+    idea, type: getToggleVal('i-type'), status: getToggleVal('i-status')
+  }, () => { document.getElementById('i-idea').value = ''; });
+}
+
+// FOOD
+let foodItems = [], selectedFood = null;
+
+function loadFoodItems() {
+  if (foodItems.length > 0) { renderFoodGrid(); return; }
+  callAPI('foodItems').then(r => { foodItems = r.items || []; renderFoodGrid(); }).catch(() => renderFoodGrid());
+}
+
+function renderFoodGrid() {
+  document.getElementById('food-grid').innerHTML = foodItems.map(item =>
+    `<div class="food-chip" onclick="selectFoodItem(this,'${item.replace(/'/g,"\\'")}'">${item}</div>`
+  ).join('') || '<div style="color:var(--text3);grid-column:1/-1;text-align:center;padding:20px">No items. Add one below.</div>';
+}
+
+function selectFoodItem(el, name) {
+  document.querySelectorAll('.food-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFood = name;
+  document.getElementById('f-selected-name').textContent = name;
+  document.getElementById('f-selected-display').style.display = 'block';
+  document.getElementById('f-custom').value = '';
+}
+
+function addCustomFood() {
+  const val = document.getElementById('f-custom').value.trim();
+  if (!val) return;
+  foodItems.push(val);
+  renderFoodGrid();
+  callAPI('addFoodItem', { item: val });
+  showToast('Item added!');
+}
+
+// SAVE DATA
+function saveData(action, params, onSuccess) {
+  callAPI(action, params)
+    .then(r => {
+      if (r.success) {
+        showToast('Saved! ✓');
+        onSuccess && onSuccess();
+        closeForm();
+        dashboardLoaded = false;
+      } else {
+        showToast('Error: ' + (r.error || 'Unknown'), 'error');
+      }
+    })
+    .catch(err => showToast('Failed: ' + err.message, 'error'));
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function loadDashboard() {
+  document.getElementById('dash-loading').style.display = 'block';
+  document.getElementById('dash-content').style.display = 'none';
+
+  // Show cached data instantly if available
+  const cached = localStorage.getItem('pos_dash_cache');
+  if (cached) {
+    try { renderDashboard(JSON.parse(cached)); } catch(e) {}
+  }
+
+  callAPI('dashboard')
+    .then(data => {
+      localStorage.setItem('pos_dash_cache', JSON.stringify(data));
+      renderDashboard(data);
+    })
+    .catch(err => {
+      document.getElementById('dash-loading').style.display = 'none';
+      document.getElementById('dash-content').style.display = 'block';
+      if (!cached) showToast('Could not load data. Check GAS URL.', 'error');
+    });
+}
+
+function renderDashboard(data) {
+  document.getElementById('dash-loading').style.display = 'none';
+  document.getElementById('dash-content').style.display = 'block';
+  dashboardLoaded = true;
+
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dash-greeting').innerHTML = `${greet}, <span>Shah</span> 👋`;
+
+  if (data.money) {
+    document.getElementById('d-income').textContent  = '৳' + fmt(data.money.income);
+    document.getElementById('d-expense').textContent = '৳' + fmt(data.money.expense);
+    document.getElementById('d-balance').textContent = '৳' + fmt(data.money.balance);
+    document.getElementById('d-unnec-pct').textContent = data.money.unnecessaryPct + '%';
+    setTimeout(() => { document.getElementById('d-unnec-bar').style.width = data.money.unnecessaryPct + '%'; }, 200);
+  }
+  if (data.daily) {
+    document.getElementById('d-completion').textContent = data.daily.completionRate + '%';
+    document.getElementById('d-energy').textContent = data.daily.avgEnergy;
+  }
+  if (data.health) {
+    document.getElementById('d-streak').textContent = data.health.workoutStreak + 'd';
+    document.getElementById('d-sleep').textContent  = data.health.avgSleep + 'h';
+  }
+  if (data.regression) {
+    document.getElementById('d-regression').textContent = data.regression.flagsToday;
+    document.getElementById('d-regression-sub').textContent = data.regression.loggedToday ? 'flags today' : 'not logged yet';
+  }
+  if (data.food) {
+    document.getElementById('d-food').textContent = data.food.itemsToday + ' items';
+  }
+}
+
+// ============================================================
+// DATA VIEW
+// ============================================================
+function loadSheet(name, tabEl) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  document.getElementById('data-table-area').innerHTML = '<div class="loader"></div>';
+  callAPI('sheetData', { sheet: name })
+    .then(r => renderTable(r))
+    .catch(() => renderTable({ success: false }));
+}
+
+function renderTable(data) {
+  const area = document.getElementById('data-table-area');
+  if (!data.success || !data.rows || data.rows.length === 0) {
+    area.innerHTML = `<div class="empty-state"><div class="emoji">📭</div>No data yet.</div>`;
+    return;
+  }
+  const cols = data.headers.slice(0, 5);
+  let html = `<div class="data-table-wrap"><table class="data-table"><thead><tr>`;
+  cols.forEach(h => html += `<th>${h}</th>`);
+  html += `</tr></thead><tbody>`;
+  data.rows.forEach(row => {
+    html += `<tr>`;
+    cols.forEach((_, i) => {
+      let val = row[i] !== undefined ? row[i] : '';
+      if (i === 0 && val) val = new Date(val).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      html += `<td>${val}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  area.innerHTML = html;
+}
+
+// ============================================================
+// INSIGHTS
+// ============================================================
+function loadInsights() {
+  document.getElementById('ins-loading').style.display = 'block';
+  document.getElementById('ins-content').style.display = 'none';
+  callAPI('insights')
+    .then(data => renderInsights(data))
+    .catch(err => {
+      document.getElementById('ins-loading').style.display = 'none';
+      document.getElementById('ins-content').style.display = 'block';
+      showToast('Insights failed: ' + err.message, 'error');
+    });
+}
+
+function renderInsights(data) {
+  document.getElementById('ins-loading').style.display = 'none';
+  document.getElementById('ins-content').style.display = 'block';
+
+  if (data.money) {
+    document.getElementById('ins-unnec-pct').textContent = data.money.unnecessaryPct + '%';
+    document.getElementById('ins-unnec-desc').textContent = '৳' + fmt(data.money.totalWasted) + ' wasted on unnecessary expenses';
+    const maxCat = data.money.topCategories[0]?.[1] || 1;
+    document.getElementById('ins-cat-bars').innerHTML = data.money.topCategories.map(([cat, amt]) =>
+      `<div class="bar-row"><span class="bar-label">${cat}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(amt/maxCat*100)}%;--bar-color:var(--neon-cyan)"></div></div><span class="bar-amount">৳${fmt(amt)}</span></div>`
+    ).join('');
+  }
+  if (data.daily) {
+    document.getElementById('ins-daily-bars').innerHTML = data.daily.energyVsCompletion.map(d =>
+      `<div class="bar-row"><span class="bar-label">${d.date}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.completed/3*100)}%;--bar-color:var(--neon-green)"></div></div><span class="bar-amount">${d.completed}/3 ⚡${d.energy}</span></div>`
+    ).join('');
+  }
+  if (data.health) {
+    document.getElementById('ins-sleep-bars').innerHTML = data.health.sleepTrend.map(d =>
+      `<div class="bar-row"><span class="bar-label">${d.date}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.sleep/10*100)}%;--bar-color:var(--neon-pink)"></div></div><span class="bar-amount">${d.sleep}h</span></div>`
+    ).join('');
+  }
+  if (data.regression) {
+    const { regStats, totalDays } = data.regression;
+    const items = [
+      { label: '🚬 Cigarette', val: regStats.cigarette },
+      { label: '☕ Tea/Coffee', val: regStats.teaCoffee },
+      { label: '🍔 Junk Food', val: regStats.junkFood },
+      { label: '📱 Social Media', val: regStats.socialMedia },
+      { label: '🏋️ Skipped Gym', val: regStats.skippedWorkout }
+    ];
+    document.getElementById('ins-reg-grid').innerHTML = items.map(({ label, val }) => {
+      const pct = totalDays > 0 ? Math.round(val / totalDays * 100) : 0;
+      const cls = pct >= 50 ? 'danger' : pct >= 25 ? 'warn' : 'ok';
+      return `<div class="reg-item"><div class="reg-item-label">${label}</div><div class="reg-item-val ${cls}">${val}x <span style="font-size:12px;font-weight:400">(${pct}%)</span></div></div>`;
+    }).join('');
+  }
+  if (data.decisions) {
+    const rm = data.decisions.repeatedMistakes;
+    document.getElementById('ins-mistakes-list').innerHTML = rm.length === 0
+      ? `<p style="color:var(--neon-green);font-weight:600">🎉 No repeated mistakes!</p>`
+      : rm.map(([title, count]) =>
+          `<div class="bar-row"><span class="bar-label">${title}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/rm[0][1]*100)}%;--bar-color:var(--neon-purple)"></div></div><span class="bar-amount">${count}x</span></div>`
+        ).join('');
+  }
+}
+
+// ============================================================
+// TOAST & UTILS
+// ============================================================
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'error' ? ' error' : '') + ' show';
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function fmt(n) {
+  n = parseFloat(n) || 0;
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+  return n.toLocaleString();
+}
+
+// ============================================================
+// INIT — auto-login if previously logged in
+// ============================================================
+updateTopbarDate();
+if (isLoggedIn()) {
+  afterLogin();
+}
+</script>
+</body>
+</html>
